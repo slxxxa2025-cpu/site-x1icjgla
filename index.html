@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini Casino</title>
+<style>
+body{margin:0;background:#0f172a;color:#fff;font-family:Arial}
+.page{padding:15px}
+.card{background:#1e293b;border-radius:16px;padding:15px;margin:10px 0}
+button{padding:10px 15px;border:none;border-radius:10px;cursor:pointer}
+.game{display:none}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.cell{background:#334155;padding:18px;text-align:center;border-radius:8px;cursor:pointer}
+.menu button{width:100%;margin:5px 0}
+#crashNum{font-size:48px;color:#22c55e}
+</style>
+</head>
+<body>
+<div class="page">
+<h2>🎮 Mini Casino</h2>
+<div>الرصيد: <span id="bal">1000</span></div>
+
+<div id="menu" class="card menu">
+<button onclick="showGame('crash')">🚀 Crash</button>
+<button onclick="showGame('mines')">💣 Mines</button>
+<button onclick="showGame('plinko')">🔴 Plinko</button>
+</div>
+
+<div id="crash" class="game card">
+<h3>Crash</h3>
+<div id="crashNum">1.00x</div>
+<button onclick="startCrash()">ابدأ</button>
+<button onclick="cashout()">سحب</button>
+</div>
+
+<div id="mines" class="game card">
+<h3>Mines</h3>
+<div id="minesGrid" class="grid"></div>
+<button onclick="setupMines()">جولة جديدة</button>
+</div>
+
+<div id="plinko" class="game card">
+<h3>Plinko</h3>
+<p id="plinkoResult">اضغط للعب</p>
+<button onclick="playPlinko()">إسقاط الكرة</button>
+</div>
+</div>
+
+<script>
+let balance=1000;
+function save(){localStorage.balance=balance;bal.innerText=balance}
+if(localStorage.balance){balance=+localStorage.balance;save()} else save();
+
+function showGame(id){
+ document.querySelectorAll('.game').forEach(x=>x.style.display='none');
+ document.getElementById(id).style.display='block';
+}
+
+let run=false,m=1,crash=2,t;
+function randCrash(){
+ let r=Math.random();
+ return Math.max(1,Math.min((0.99/(1-r)),500));
+}
+function startCrash(){
+ if(run) return;
+ m=1; crash=randCrash(); run=true;
+ t=setInterval(()=>{
+   m*=1.02;
+   crashNum.innerText=m.toFixed(2)+"x";
+   if(m>=crash){
+      clearInterval(t); run=false;
+      crashNum.innerText="💥 CRASH";
+   }
+ },100);
+}
+function cashout(){
+ if(!run) return;
+ balance+=Math.floor(m*10);
+ save();
+ clearInterval(t);
+ run=false;
+ alert("تم السحب");
+}
+
+let bomb=0;
+function setupMines(){
+ let g=document.getElementById("minesGrid");
+ g.innerHTML="";
+ bomb=Math.floor(Math.random()*25);
+ for(let i=0;i<25;i++){
+   let d=document.createElement("div");
+   d.className="cell";
+   d.onclick=()=>{
+      if(i===bomb){d.innerHTML="💣";alert("خسرت");}
+      else{d.innerHTML="💎";balance+=5;save();}
+   };
+   g.appendChild(d);
+ }
+}
+setupMines();
+
+function playPlinko(){
+ let vals=[0,2,5,10,20,50];
+ let v=vals[Math.floor(Math.random()*vals.length)];
+ balance+=v; save();
+ plinkoResult.innerText="ربحت "+v;
+}
+</script>
+</body>
+</html>
